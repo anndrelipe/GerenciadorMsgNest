@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreatePessoaDto } from './dto/create-pessoa.dto';
 import { UpdatePessoaDto } from './dto/update-pessoa.dto';
 import { Pessoa } from './entities/pessoa.entity';
@@ -13,10 +17,20 @@ export class PessoaService {
   ) {}
 
   async create(createPessoaDto: CreatePessoaDto): Promise<Pessoa> {
-    const pessoa: Pessoa = this.pessoaRepository.create({
-      ...createPessoaDto,
-    });
-    return await this.pessoaRepository.save(pessoa);
+    try {
+      const { password, ...rest } = createPessoaDto;
+      const pessoa: Pessoa = this.pessoaRepository.create({
+        ...rest,
+        passwordHash: password,
+      });
+      return await this.pessoaRepository.save(pessoa);
+    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      if (err.code === '23505') {
+        throw new ConflictException('Esse email já está em uso');
+      }
+      throw err;
+    }
   }
 
   async findAll(): Promise<Pessoa[]> {

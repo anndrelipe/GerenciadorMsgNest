@@ -6,10 +6,12 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { RecadoService } from './recado.service';
 import { CreateRecadoDto } from './dto/create-recado.dto';
 import { UpdateRecadoDto } from './dto/update-recado.dto';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @Controller('recado')
 export class RecadoController {
@@ -21,8 +23,8 @@ export class RecadoController {
   }
 
   @Get()
-  findAll() {
-    return this.recadoService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.recadoService.findAll(paginationDto);
   }
 
   @Get(':id')

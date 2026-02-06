@@ -1,7 +1,10 @@
+import { Pessoa } from 'src/pessoa/entities/pessoa.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -14,11 +17,13 @@ export class Recado {
   @Column()
   texto: string;
 
-  @Column()
-  remetente: string;
+  @ManyToOne(() => Pessoa, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
+  @JoinColumn({ name: 'remetente' })
+  remetente: Pessoa;
 
-  @Column()
-  destinatario: string;
+  @ManyToOne(() => Pessoa, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
+  @JoinColumn({ name: 'destinatario' })
+  destinatario: Pessoa;
 
   @Column({ default: false })
   lido: boolean;

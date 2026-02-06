@@ -4,27 +4,74 @@ import { UpdateRecadoDto } from './dto/update-recado.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Recado } from './entities/recado.entity';
+import { PessoaService } from 'src/pessoa/pessoa.service';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 
 @Injectable()
 export class RecadoService {
   constructor(
     @InjectRepository(Recado)
     private readonly recadoRepository: Repository<Recado>,
+    private readonly pessoaService: PessoaService,
   ) {}
 
   async create(createRecadoDto: CreateRecadoDto): Promise<Recado> {
+    const { remetenteId, destinatarioId } = createRecadoDto;
+
+    const remetente = await this.pessoaService.findOne(remetenteId);
+    const destinatario = await this.pessoaService.findOne(destinatarioId);
+
     const recado: Recado = this.recadoRepository.create({
       ...createRecadoDto,
+      remetente,
+      destinatario,
     });
-    return this.recadoRepository.save(recado);
+    return await this.recadoRepository.save(recado);
   }
 
-  async findAll() {
-    return await this.recadoRepository.find();
+  async findAll(paginationDto: PaginationDto) {
+    const { limit = 10, offset = 0 } = paginationDto;
+
+    return await this.recadoRepository.find({
+      take: limit,
+      skip: offset,
+      relations: ['remetente', 'destinatario'],
+      order: {
+        id: 'desc',
+      },
+      select: {
+        remetente: {
+          id: true,
+          nome: true,
+        },
+        destinatario: {
+          id: true,
+          nome: true,
+        },
+      },
+    });
   }
 
   async findOne(id: number) {
-    const recado = await this.recadoRepository.findOneBy({ id });
+    const recado = await this.recadoRepository.findOne({
+      where: {
+        id,
+      },
+      relations: ['remetente', 'destinatario'],
+      order: {
+        id: 'desc',
+      },
+      select: {
+        remetente: {
+          id: true,
+          nome: true,
+        },
+        destinatario: {
+          id: true,
+          nome: true,
+        },
+      },
+    });
 
     if (!recado) {
       throw new NotFoundException(
@@ -36,16 +83,10 @@ export class RecadoService {
   }
 
   async update(id: number, updateRecadoDto: UpdateRecadoDto) {
-    const recado: Recado | undefined = await this.recadoRepository.preload({
-      id,
-      ...updateRecadoDto,
-    });
+    const recado: Recado | undefined = await this.findOne(id);
 
-    if (!recado) {
-      throw new NotFoundException(
-        'Não foi encontrado nenhum recado com o id: ' + id,
-      );
-    }
+    recado.lido = updateRecadoDto?.lido ?? recado.lido;
+    recado.texto = updateRecadoDto?.texto ?? recado.texto;
 
     return await this.recadoRepository.save(recado);
   }
