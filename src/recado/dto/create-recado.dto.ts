@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsPositive, IsString, MaxLength } from 'class-validator';
 
 export class CreateRecadoDto {
   @IsString()
@@ -6,13 +6,21 @@ export class CreateRecadoDto {
   @IsNotEmpty({ message: 'Recado não pode ser enviado sem conteúdo.' })
   readonly texto: string;
 
-  @IsString()
-  @MaxLength(65)
-  @IsNotEmpty({ message: 'Recado não pode ser enviado sem remetente.' })
-  readonly remetente: string; // futuramente vai virar user
+  @IsPositive()
+  remetenteId: number;
 
-  @IsString()
-  @MaxLength(65)
-  @IsNotEmpty({ message: 'Recado não pode ser enviado sem destinatário.' })
-  readonly destinatario: string; // futuramente vai virar user
+  @IsPositive()
+  destinatarioId: number;
+
+  // ANTERIOR ÀS ALTERAÇÕES
+
+  // @IsString()
+  // @MaxLength(65)
+  // @IsNotEmpty({ message: 'Recado não pode ser enviado sem remetente.' })
+  // readonly remetente: string; // futuramente vai virar user
+
+  // @IsString()
+  // @MaxLength(65)
+  // @IsNotEmpty({ message: 'Recado não pode ser enviado sem destinatário.' })
+  // readonly destinatario: string; // futuramente vai virar user
 }

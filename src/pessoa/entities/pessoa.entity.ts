@@ -1,7 +1,9 @@
+import { Recado } from 'src/recado/entities/recado.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -19,6 +21,12 @@ export class Pessoa {
 
   @Column({ length: 50 })
   nome: string;
+
+  @OneToMany(() => Recado, (recado) => recado.destinatario)
+  recadosRecebidos: Recado[];
+
+  @OneToMany(() => Recado, (recado) => recado.remetente)
+  recadosEnviados: Recado[];
 
   @CreateDateColumn()
   createdAt?: Date;
